@@ -1,0 +1,137 @@
+---
+/**
+ * The page visitors see while the maintenance switch is on (see worker/index.ts). It stands alone, without the
+ * menu or footer, so nothing on it leads into the closed site; it still uses the site's fonts, colours and themes.
+ */
+import '@fontsource/inter/900.css';
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import { SITE } from '../site.config';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Back shortly · {SITE.name}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f6f4f0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The visitor's saved theme, else their system's, before paint -->
+    <script is:inline>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#121110' : '#f6f4f0');
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="shell">
+      <p class="brand">Kishore</p>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Scheduled maintenance</p>
+      <h1 class="display">Back <span class="accent">shortly</span></h1>
+      <p class="lead">The site is being updated. Please check back in a little while.</p>
+      <p class="reach">
+        Need to reach me now?{' '}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        {
+          SITE.socials.linkedin && (
+            <>
+              <span aria-hidden="true">{' · '}</span>
+              <a href={SITE.socials.linkedin}>LinkedIn</a>
+            </>
+          )
+        }
+      </p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .shell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 18px;
+    min-height: 100dvh;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px var(--gutter);
+  }
+  .brand {
+    margin: 0 0 24px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* A slow beacon, so the page reads as "working on it" rather than "gone" */
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: beacon 2.2s ease-in-out infinite;
+  }
+  @keyframes beacon {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(255 72 41 / 0.45);
+    }
+    60% {
+      box-shadow: 0 0 0 9px rgb(255 72 41 / 0);
+    }
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(3.2rem, 13vw, 8rem);
+  }
+  .lead {
+    max-width: 34ch;
+    margin: 6px 0 0;
+    font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+    color: var(--muted);
+  }
+  .reach {
+    margin: 22px 0 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .reach a {
+    color: var(--text);
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+  .reach a:hover {
+    color: var(--accent-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
+  }
+</style>

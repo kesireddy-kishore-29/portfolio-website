@@ -8,3 +8,6 @@ npm-debug.log*
 # Local editor and assistant settings
 .claude/
 .vscode/
+# Cloudflare local state and local-only variables
+.wrangler/
+.dev.vars*

@@ -99,3 +99,20 @@ The blog pages are parked in `src/pages/_blog`, `_tags` and `_rss.xml.ts` (names
 npm run build    # outputs the static site to dist/
 npm run preview  # preview the built site
 ```
+
+## Live site and deploys (Cloudflare)
+
+The site runs at **https://kesireddykishore.com** as a Cloudflare Worker that serves the built `dist/` folder (`wrangler.jsonc`, `worker/index.ts`). `www.kesireddykishore.com` redirects to it.
+
+- **Automatic:** with the GitHub repository connected in Cloudflare (Workers & Pages → portfolio-website → Settings → Build), every push to `main` builds (`npm run build`) and deploys (`npx wrangler deploy`).
+- **By hand:** `npx wrangler login` once, then `npm run deploy`.
+
+## Maintenance switch (site on / off)
+
+One variable closes the whole site and shows the maintenance page (`src/pages/maintenance.astro`), with a 503 so search engines treat it as temporary:
+
+1. Cloudflare dashboard → **Workers & Pages → portfolio-website → Settings → Variables and Secrets**
+2. Add or edit the text variable **`MAINTENANCE_MODE`**: `on` closes the site, `off` opens it again
+3. Press **Deploy**; it takes effect in seconds, with no rebuild or push
+
+Deploys keep whatever the switch is set to (`keep_vars` in `wrangler.jsonc`). To see the maintenance page locally: `npm run build`, then `npx wrangler dev --var MAINTENANCE_MODE:on` and open http://localhost:8787.

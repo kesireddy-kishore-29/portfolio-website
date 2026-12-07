@@ -5,9 +5,9 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // TODO: change this to your real domain before deploying (e.g. 'https://yourname.com')
-  site: 'https://example.com',
-  integrations: [react(), sitemap()],
+  site: 'https://kesireddykishore.com',
+  // The maintenance page is only shown while the site is closed, so it stays out of the sitemap
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/maintenance') })],
   vite: {
     plugins: [tailwindcss()],
   },

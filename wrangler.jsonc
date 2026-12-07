@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard
+  "name": "portfolio-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // The built site (npm run build → dist/). Every request runs the Worker first, so the maintenance switch
+  // covers the whole site; the Worker hands everything else to these files
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true,
+  },
+
+  // Served only on the real domain; Cloudflare adds the DNS records and certificates on deploy
+  "routes": [
+    { "pattern": "kesireddykishore.com", "custom_domain": true },
+    { "pattern": "www.kesireddykishore.com", "custom_domain": true },
+  ],
+  "workers_dev": false,
+
+  // MAINTENANCE_MODE ("on" / "off") is set in the dashboard, not here, and a deploy keeps whatever it is set to
+  "keep_vars": true,
+
+  "observability": { "enabled": true },
+}
