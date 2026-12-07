@@ -1,0 +1,194 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../site.config';
+import { getPosts, formatDate, readingTime, slugify, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props as { post: Post; newer?: Post; older?: Post };
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags } = post.data;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <article class="wrap narrow">
+    <a href="/blog" class="back">← All posts</a>
+    <header class="page-head">
+      <p class="eyebrow">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(post.body)}
+        {updated && <> · Updated {formatDate(updated, 'short')}</>}
+      </p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      {
+        tags.length > 0 && (
+          <div class="chips tags">
+            {tags.map((t) => (
+              <a class="chip" href={`/tags/${slugify(t)}/`}>
+                #{t}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      toc.length > 2 && (
+        <nav class="toc card" aria-label="On this page">
+          <p class="eyebrow">On this page</p>
+          <ol>
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-foot">
+      <div class="author card">
+        <span class="avatar">{SITE.initials}</span>
+        <div>
+          <strong>{SITE.name}</strong>
+          <p>{SITE.role}</p>
+        </div>
+      </div>
+      <nav class="pager" aria-label="More posts">
+        {
+          older ? (
+            <a href={`/blog/${older.id}/`} class="card">
+              <span>← Older</span>
+              {older.data.title}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          newer && (
+            <a href={`/blog/${newer.id}/`} class="card right">
+              <span>Newer →</span>
+              {newer.data.title}
+            </a>
+          )
+        }
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-top: 40px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .page-head {
+    padding-top: 20px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .tags {
+    margin-top: 20px;
+  }
+  .toc {
+    padding: 18px 22px;
+    margin-bottom: 32px;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--faint);
+    font-size: 0.95rem;
+  }
+  .toc li + li {
+    margin-top: 4px;
+  }
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--accent);
+  }
+  .post-foot {
+    margin-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+  }
+  .author p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    text-decoration: none;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .pager a span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--faint);
+  }
+  .pager .right {
+    text-align: right;
+    grid-column: 2;
+  }
+  @media (max-width: 640px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager .right {
+      grid-column: auto;
+    }
+  }
+</style>

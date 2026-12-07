@@ -1,0 +1,355 @@
+---
+// Architecture of the multi-agent harness: one orchestrator, five specialists, you, the config, the skills and the evidence
+import { HARNESS } from '../site.config';
+import { pad } from '../lib/content';
+
+const { orchestrator, specialists, standalone, skillGroups } = HARNESS;
+const skillCount = skillGroups.reduce((sum, g) => sum + g.skills.length, 0);
+---
+
+<figure class="hd" aria-labelledby="hd-caption">
+  <div class="frame">
+    <p class="frame-tag">GitHub Copilot custom agents · VS Code</p>
+
+    <div class="main">
+      <div class="top">
+        <div class="node human">
+          <span class="tag">You</span>
+          <strong>Describe the feature. Answer what you saw when a test fails.</strong>
+        </div>
+        <div class="hlink" aria-hidden="true">
+          <span>feature →</span>
+          <span>← "what did you see?"</span>
+        </div>
+        <div class="node coord">
+          <span class="tag">{pad(1)} · Coordinates only</span>
+          <strong>{orchestrator.name}</strong>
+          <span class="job">{orchestrator.job}</span>
+        </div>
+        <div class="node cfg">
+          <span class="tag">config.json</span>
+          <strong>Limits · switches · models</strong>
+        </div>
+      </div>
+
+      <div class="vlink" aria-hidden="true"><span>delegates</span></div>
+
+      <ol class="agents">
+        {
+          specialists.map((a, i) => (
+            <li class="node agent">
+              <span class="tag">{pad(i + 2)}</span>
+              <strong>{a.name}</strong>
+              <span class="job">{a.job}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="vlink short" aria-hidden="true"><span>every agent writes its evidence</span></div>
+
+      <div class="node session">
+        <span class="tag">One folder per request</span>
+        <strong>sessions / &lt;date&gt; / session-&lt;time&gt; /</strong>
+        <span class="job">Requirements · changes · reviews · runs · your feedback · healing attempts · final report</span>
+      </div>
+    </div>
+
+    <div class="node skill-box">
+      <span class="tag">{skillCount} skills · loaded on demand</span>
+      <strong>What the agents know about a project</strong>
+      <dl>
+        {
+          skillGroups.map((g) => (
+            <div>
+              <dt>{g.name}</dt>
+              <dd>{g.skills.join(' · ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+
+  <p class="also">
+    <span class="tag">Also callable directly</span>
+    {standalone.map((a) => <span><strong>{a.name}</strong> {a.job}</span>)}
+    <span class="muted">Both hand their work to the Reviewer.</span>
+  </p>
+
+  <div class="targets">
+    <div class="node target">
+      <span class="tag">Application under test</span>
+      <strong>Web UI · API</strong>
+      <span class="job">Mapped read-only by the Explorer. Nothing in the application is changed.</span>
+    </div>
+    <div class="node target">
+      <span class="tag">Test framework</span>
+      <strong>The project's own framework</strong>
+      <span class="job">Page objects or API clients and test data, written by the Developer and fixed by the Healer.</span>
+    </div>
+    <div class="node target">
+      <span class="tag">Execution</span>
+      <strong>Build · run · evidence</strong>
+      <span class="job">Run by the Executor. A failed run goes to you, then to the Healer.</span>
+    </div>
+  </div>
+
+  <figcaption id="hd-caption">
+    The agents and skills run inside GitHub Copilot in VS Code; there is no custom model or separate orchestration
+    service. To use the harness on another project, you change the skills and config.json, not the agents.
+  </figcaption>
+</figure>
+
+<style>
+  .hd {
+    margin: 0;
+  }
+  .frame {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 24px;
+    padding: 40px 28px 28px;
+    border: 1px dashed color-mix(in srgb, var(--text) 35%, transparent);
+    border-radius: 18px;
+  }
+  .frame-tag {
+    position: absolute;
+    top: -11px;
+    left: 24px;
+    margin: 0;
+    padding: 2px 10px;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  /* Boxes */
+  .node {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px 18px;
+    border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .node strong {
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+  .job {
+    font-size: 0.87rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .human {
+    border: 2px solid var(--accent);
+  }
+  .coord {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .coord .tag {
+    color: var(--accent);
+  }
+  .coord .job {
+    color: rgb(246 244 240 / 0.72);
+  }
+  .cfg {
+    justify-content: center;
+    background: var(--surface-2);
+    border-style: dashed;
+  }
+  .session {
+    background: var(--surface-2);
+    border-style: dashed;
+  }
+  .session strong {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  /* You ⇄ orchestrator · config */
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) 140px minmax(0, 1.3fr) minmax(0, 0.7fr);
+    align-items: center;
+    gap: 0 16px;
+  }
+  .hlink {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+  .hlink span {
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--text);
+  }
+
+  /* Orchestrator ↓ specialists ↓ session */
+  .vlink {
+    position: relative;
+    height: 44px;
+    margin-left: 50%;
+  }
+  .vlink.short {
+    height: 38px;
+  }
+  .vlink::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--text);
+  }
+  .vlink::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    bottom: 0;
+    border: 4px solid transparent;
+    border-top: 6px solid var(--text);
+  }
+  .vlink span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* The five specialists: each takes work from the orchestrator and hands it back */
+  .agents {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .agent {
+    padding: 14px;
+  }
+
+  /* Skills, beside everything */
+  .skill-box {
+    background: var(--surface-2);
+  }
+  .skill-box dl {
+    display: grid;
+    gap: 12px;
+    margin: 10px 0 0;
+  }
+  .skill-box dt {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .skill-box dd {
+    margin: 2px 0 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /* Standalone agents */
+  .also {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 22px;
+    margin: 18px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .also strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .targets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .target {
+    border-top: 2px solid var(--text);
+  }
+  figcaption {
+    margin-top: 18px;
+    max-width: 80ch;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* Tablets: skills drop under the agents, agents in three columns */
+  @media (max-width: 1100px) {
+    .frame {
+      grid-template-columns: 1fr;
+    }
+    .agents {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .skill-box dl {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+  }
+
+  /* Phones: one column, everything top to bottom */
+  @media (max-width: 760px) {
+    .frame {
+      padding: 32px 16px 18px;
+    }
+    .top {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .hlink {
+      flex-direction: row;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px 0;
+    }
+    .cfg {
+      margin-top: 10px;
+    }
+    .vlink {
+      margin-left: 32px;
+    }
+    .agents {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .targets {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+</style>

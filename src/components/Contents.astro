@@ -1,0 +1,210 @@
+---
+/**
+ * The sections of a long page, laid out like a course outline: a numbered row per section, the one you are reading
+ * highlighted, the ones above it ticked, and how far through you are at the bottom.
+ */
+import type { MarkdownHeading } from 'astro';
+import { pad } from '../lib/content';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const sections = Astro.props.headings.filter((h) => h.depth === 2);
+---
+
+{
+  sections.length > 1 && (
+    <nav class="toc" aria-label="On this page">
+      <div class="toc-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+        </svg>
+        <span>Contents</span>
+        <span class="toc-total">{sections.length} sections</span>
+      </div>
+      <ol>
+        {sections.map((h, i) => (
+          <li>
+            <a href={`#${h.slug}`}>
+              <span class="toc-num">{pad(i + 1)}.</span>
+              <span class="toc-text">{h.text}</span>
+              <svg class="toc-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="toc-foot" aria-hidden="true">
+        <span>Progress</span>
+        <span class="toc-bar">
+          <span data-bar></span>
+        </span>
+        <span>
+          <span data-count>0</span> / {sections.length}
+        </span>
+      </div>
+    </nav>
+  )
+}
+
+<script>
+  // The section in view is the last heading above the upper third of the screen
+  const toc = document.querySelector<HTMLElement>('.toc');
+  if (toc) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('ol a')];
+    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const count = toc.querySelector<HTMLElement>('[data-count]');
+    const bar = toc.querySelector<HTMLElement>('[data-bar]');
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.33;
+      let current = -1;
+      targets.forEach((t, i) => {
+        if (t && t.getBoundingClientRect().top <= line) current = i;
+      });
+      // At the very bottom, the last section is the one being read even if its heading never reaches the line
+      const last = targets.at(-1);
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom && last && last.getBoundingClientRect().top < window.innerHeight) current = links.length - 1;
+      links.forEach((a, i) => {
+        a.toggleAttribute('data-read', i < current);
+        if (i === current) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+      if (count) count.textContent = String(current + 1);
+      if (bar) bar.style.width = `${((current + 1) / links.length) * 100}%`;
+    };
+
+    window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+    window.addEventListener('resize', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  .toc {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .toc-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .toc-head svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+  .toc-total {
+    margin-left: auto;
+    font-weight: 400;
+    opacity: 0.65;
+  }
+  ol {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  a:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    color: var(--text);
+  }
+  .toc-num {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--faint);
+  }
+  .toc-check {
+    flex: none;
+    align-self: center;
+    width: 13px;
+    height: 13px;
+    margin-left: auto;
+    fill: none;
+    stroke: var(--accent-text);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  a[data-read] {
+    color: var(--text);
+  }
+  a[data-read] .toc-check {
+    opacity: 1;
+  }
+  a[aria-current] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  a[aria-current] .toc-num {
+    color: inherit;
+    opacity: 0.6;
+  }
+  .toc-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .toc-bar {
+    flex: 1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--border);
+  }
+  .toc-bar > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toc-bar > span {
+      transition: none;
+    }
+  }
+</style>

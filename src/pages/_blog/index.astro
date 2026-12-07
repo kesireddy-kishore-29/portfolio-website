@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, slugify } from '../../lib/content';
+
+const posts = await getPosts();
+const tagCounts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="Blog" description="Writing on AI workflows, the projects I build and what I learn.">
+  <div class="wrap narrow">
+    <header class="page-head">
+      <p class="eyebrow">{posts.length} posts</p>
+      <h1>Blog</h1>
+      <p>Notes on AI workflows, tools, prompts and the projects I'm building, written down so I remember and you can borrow.</p>
+    </header>
+
+    {
+      tags.length > 0 && (
+        <nav class="chips tags" aria-label="Tags">
+          {tags.map(([t, n]) => (
+            <a class="chip" href={`/tags/${slugify(t)}/`}>
+              #{t} <span class="n">{n}</span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
+
+    <PostList posts={posts} />
+  </div>
+</BaseLayout>
+
+<style>
+  .tags {
+    margin: 8px 0 16px;
+  }
+  .n {
+    margin-left: 6px;
+    opacity: 0.6;
+  }
+</style>

@@ -1,0 +1,292 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SIEMENS } from '../site.config';
+import { getWorkflows } from '../lib/content';
+
+const [harness] = await getWorkflows();
+const applied = harness?.data.results[0];
+---
+
+<BaseLayout title="Experience" description={`Experience at ${SIEMENS.org}: software automation and AI-driven engineering.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Experience <span class="sep">/</span> {SIEMENS.location}</p>
+      <h1>Experience</h1>
+    </header>
+
+    <section class="company" aria-labelledby="company-title">
+      <div class="company-head">
+        <h2 id="company-title" class="h2">{SIEMENS.name}</h2>
+        <p class="org">{SIEMENS.org} · {SIEMENS.location}</p>
+      </div>
+
+      <ol class="roles" aria-label={`Roles at ${SIEMENS.name}`}>
+        {
+          SIEMENS.roles.map((r) => (
+            <li data-current={r.period.includes('Present') ? '' : undefined}>
+              <span class="period">
+                {r.period.includes('Present') && <span class="live" aria-hidden="true" />}
+                <time>{r.period}</time>
+              </span>
+              <strong>{r.title}</strong>
+              <span class="type">{r.type}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="focus-grid">
+        <div>
+          <p class="label">Focus</p>
+          <h3 class="focus">{SIEMENS.focus}</h3>
+        </div>
+        <div>
+          <ul class="points">
+            {SIEMENS.points.map((p) => <li>{p}</li>)}
+          </ul>
+          {
+            harness && applied && (
+              <a class="applied" href={`/workflows/${harness.id}/`}>
+                <span class="applied-tag">Applied my multi-agent harness here</span>
+                <span class="applied-result">
+                  <span class="applied-value">{applied.value}</span>
+                  <span class="applied-label">{applied.label}</span>
+                </span>
+                <span class="applied-more">
+                  How the harness works <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <dl class="stats two impact">
+        {
+          SIEMENS.impact.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .company {
+    padding-bottom: 88px;
+  }
+  .company-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .company-head .h2 {
+    margin-bottom: 18px;
+  }
+  .org {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* Roles */
+  .roles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--text);
+  }
+  .roles li {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  /* The tenure, as a badge: orange with a live dot for the current role, ink for the internship */
+  .period {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 15px;
+    border: 1.5px solid var(--text);
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: 0 3px 0 var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  [data-current] .period {
+    background: var(--accent);
+    border-color: var(--text);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--text);
+  }
+  .live {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .live::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    animation: tenure-ping 1.8s ease-out infinite;
+  }
+  @keyframes tenure-ping {
+    from {
+      transform: scale(0.5);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live::after {
+      animation: none;
+    }
+  }
+  .roles strong {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-size: clamp(1.15rem, 2vw, 1.6rem);
+  }
+  .type {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Focus and what the work involved */
+  .focus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 64px;
+    padding: 56px 0;
+  }
+  .focus {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--text);
+  }
+  .points li {
+    position: relative;
+    padding: 14px 0 14px 26px;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.04rem;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 1.45em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  /* The harness, applied to this work */
+  .applied {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: var(--text);
+    color: var(--bg);
+    text-decoration: none;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .applied:hover {
+    color: var(--bg);
+    transform: translateY(-3px);
+  }
+  .applied-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .applied-result {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .applied-value {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+  }
+  .applied-label {
+    max-width: 26ch;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: rgb(246 244 240 / 0.78);
+  }
+  .applied-more {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .applied-more span {
+    color: var(--accent);
+  }
+
+  .impact {
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (max-width: 1000px) {
+    .focus-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 40px 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .roles li {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .company {
+      padding-bottom: 60px;
+    }
+  }
+</style>

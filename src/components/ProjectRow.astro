@@ -1,0 +1,202 @@
+---
+// One numbered project in a list: the title opens the case study, the GitHub link opens the repository
+import { pad, type Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { title, summary, stack, status, order, repo, demo, demoLabel } = project.data;
+---
+
+<li class="row">
+  <span class="num">{pad(order)}</span>
+  <div class="body">
+    <h3 class="title">
+      <a href={`/projects/${project.id}/`} class="stretch">{title}</a>
+    </h3>
+    <p class="summary">{summary}</p>
+  </div>
+  <p class="stack">
+    {
+      stack.slice(0, 3).map((s, j) => (
+        <>
+          {j > 0 && <span class="sep">/</span>}
+          <span>{s}</span>
+        </>
+      ))
+    }
+  </p>
+  <div class="meta">
+    {status && <span class="status">{status}</span>}
+    {
+      repo && (
+        <a class="ext" href={repo} target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+      )
+    }
+    {
+      demo && (
+        <a class="ext" href={demo} target="_blank" rel="noopener noreferrer">
+          {demoLabel} ↗
+        </a>
+      )
+    }
+  </div>
+  <span class="arrow" aria-hidden="true">→</span>
+</li>
+
+<style>
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 240px 150px 44px;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    transition: padding 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .row:hover {
+    padding-left: 12px;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent-text);
+  }
+  .body {
+    min-width: 0;
+  }
+  .title {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    font-size: clamp(1.25rem, 2.3vw, 1.85rem);
+  }
+  .title a {
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .row:hover .title a {
+    color: var(--accent);
+  }
+  /* The title's link covers the whole row; the external links sit above it */
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .summary {
+    margin: 0;
+    max-width: 72ch;
+    color: var(--muted);
+    font-size: 0.97rem;
+    font-weight: 300;
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .stack .sep {
+    color: var(--accent);
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .status {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .status::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #9a938d;
+    vertical-align: 1px;
+  }
+  .ext {
+    position: relative;
+    z-index: 1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+  }
+  .ext:hover {
+    color: var(--accent-text);
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+    font-size: 16px;
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .row:hover .arrow {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    transform: rotate(-45deg);
+  }
+
+  @media (max-width: 1100px) {
+    .row {
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      row-gap: 10px;
+    }
+    .stack,
+    .meta {
+      grid-column: 2;
+    }
+    .meta {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+    }
+    .arrow {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 30px minmax(0, 1fr) 40px;
+      gap: 8px 12px;
+      padding: 20px 0;
+    }
+    .row:hover {
+      padding-left: 0;
+    }
+  }
+</style>

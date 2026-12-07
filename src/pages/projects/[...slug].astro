@@ -1,0 +1,310 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import McpFlow from '../../components/McpFlow.astro';
+import { getProjects, pad, type Project } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props as { project: Project; next: Project };
+const { Content } = await render(project);
+const { title, summary, order, group, status, problem, workflow, capabilities, note, stack, repo, demo, demoLabel } =
+  project.data;
+const hasBody = Boolean(project.body?.trim());
+const isMcp = stack.includes('MCP');
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article class="wrap">
+    <a href="/projects" class="back">← All projects</a>
+    <header class="page-head proj-head">
+      <p class="eyebrow">
+        Independent project {pad(order)} <span class="sep">/</span>
+        {group}
+        {
+          status && (
+            <>
+              <span class="sep">/</span> {status}
+            </>
+          )
+        }
+      </p>
+      <h1>{title}</h1>
+      <p>{summary}</p>
+      {
+        (repo || demo) && (
+          <div class="links">
+            {repo && (
+              <a class="ink-btn solid" href={repo} target="_blank" rel="noopener noreferrer">
+                GitHub <span class="mark" aria-hidden="true">↗</span>
+              </a>
+            )}
+            {demo && (
+              <a class="ink-btn" href={demo} target="_blank" rel="noopener noreferrer">
+                {demoLabel} <span class="mark" aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="facts">
+      <section class="fact problem" aria-labelledby="f-problem">
+        <h2 id="f-problem" class="label">The problem</h2>
+        <p>{problem}</p>
+      </section>
+
+      <section class="fact how" aria-labelledby="f-how">
+        <h2 id="f-how" class="label">How it works</h2>
+        <ol>
+          {workflow.map((step) => <li>{step}</li>)}
+        </ol>
+      </section>
+
+      <section class="fact caps" aria-labelledby="f-caps">
+        <h2 id="f-caps" class="label">Key capabilities</h2>
+        <ul>
+          {capabilities.map((c) => <li>{c}</li>)}
+        </ul>
+        {
+          note && (
+            <p class="note">
+              <strong>Scope:</strong> {note}
+            </p>
+          )
+        }
+      </section>
+
+      <section class="fact tech" aria-labelledby="f-tech">
+        <h2 id="f-tech" class="label">Technologies</h2>
+        <ul class="chips">
+          {stack.map((s) => <li class="chip">{s}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    {
+      isMcp && (
+        <section class="arch" aria-labelledby="f-arch">
+          <h2 id="f-arch" class="label">Architecture</h2>
+          <div class="arch-box">
+            <McpFlow />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      hasBody && (
+        <div class="body-grid">
+          <p class="label">The details</p>
+          <div class="prose">
+            <Content />
+          </div>
+        </div>
+      )
+    }
+
+    <a class="next" href={`/projects/${next.id}/`}>
+      <span class="label">Next project</span>
+      <span class="next-title">{next.data.title}</span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </article>
+</BaseLayout>
+
+<style>
+  .proj-head {
+    padding-top: 20px;
+  }
+  .proj-head h1 {
+    max-width: 20ch;
+    font-size: clamp(2.3rem, 6vw, 4.8rem);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  /* Problem / how it works / capabilities / technologies */
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 56px;
+    border-top: 1px solid var(--text);
+  }
+  .fact {
+    padding: 26px 0 32px;
+  }
+  .fact + .fact:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+  .fact p {
+    margin: 0;
+  }
+  .problem p {
+    font-size: 1.2rem;
+    line-height: 1.45;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .how ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: s;
+  }
+  .how li {
+    position: relative;
+    padding: 0 0 14px 40px;
+    counter-increment: s;
+  }
+  .how li::before {
+    content: counter(s, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .caps {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .tech {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .caps ul {
+    margin: 0;
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  .caps li + li {
+    margin-top: 6px;
+  }
+  .caps li::marker {
+    color: var(--accent);
+  }
+  .note {
+    margin-top: 18px !important;
+    padding: 12px 14px;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-soft);
+    font-size: 0.95rem;
+  }
+  .note strong {
+    font-weight: 600;
+  }
+
+  /* MCP diagram */
+  .arch {
+    padding: 28px 0 8px;
+    border-top: 1px solid var(--border);
+  }
+  .arch-box {
+    padding: 28px;
+    border-radius: 16px;
+    background: var(--surface-2);
+  }
+
+  /* Write-up */
+  .body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+  .body-grid .prose > :global(*:first-child) {
+    margin-top: 0;
+  }
+
+  /* Next project */
+  .next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 20px;
+    margin: 64px 0 80px;
+    padding: 24px 0;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .next .label {
+    grid-column: 1;
+    margin: 0;
+  }
+  .next-title {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+    transition: color 0.3s;
+  }
+  .next .go {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .next:hover {
+    color: var(--text);
+  }
+  .next:hover .next-title {
+    color: var(--accent);
+  }
+  .next:hover .go {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  @media (max-width: 900px) {
+    .facts,
+    .body-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .caps,
+    .tech {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .fact + .fact {
+      border-top: 1px solid var(--border);
+    }
+    .body-grid .label {
+      margin-bottom: 16px;
+    }
+  }
+  @media (max-width: 640px) {
+    .arch-box {
+      padding: 18px;
+    }
+  }
+</style>

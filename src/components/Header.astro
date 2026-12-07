@@ -1,0 +1,221 @@
+---
+// The menu on inner pages, matching the hero's: links each side of the wordmark, Contact on the right
+import { NAV, HERO } from '../site.config';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const linkCount = NAV.left.length + NAV.right.length;
+---
+
+<header class="site-header">
+  <nav class="wrap bar" aria-label="Main" style={`--nav-count: ${linkCount}`}>
+    <a href="/" class="logo display">{HERO.brand}</a>
+
+    <ul class="links left">
+      {
+        NAV.left.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <ul class="links right">
+      {
+        NAV.right.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="actions">
+      <ThemeToggle />
+      <a class="ink-btn cta" href={NAV.contact.href}>
+        <span class="cta-label">{NAV.contact.label}</span>
+        <span class="mark" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(150%) blur(10px);
+    -webkit-backdrop-filter: saturate(150%) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Phones: wordmark centred with the contact disc at its right, the links spread on a second row */
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(var(--nav-count, 4), auto);
+    justify-content: space-between;
+    align-items: center;
+    row-gap: 4px;
+    padding-block: 12px 6px;
+  }
+
+  .logo {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: 26px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: -0.045em;
+  }
+
+  .logo:hover {
+    color: var(--accent);
+  }
+
+  .actions {
+    display: contents;
+  }
+
+  .actions :global(.theme-toggle) {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .cta {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: end;
+    gap: 0;
+    padding: 4px;
+  }
+
+  .cta .cta-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .links {
+    display: contents;
+  }
+
+  .links li {
+    grid-row: 2;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    font-size: clamp(11px, 3.05vw, 13px);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .links a:hover {
+    color: var(--accent-text);
+  }
+
+  .links a[aria-current='page'] {
+    color: var(--accent-text);
+  }
+
+  .links a[aria-current='page']::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Wider screens: one row, the wordmark in the exact centre */
+  @media (min-width: 640px) {
+    .bar {
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: 'left logo right';
+      height: 72px;
+      padding-block: 0;
+    }
+
+    .logo {
+      grid-area: logo;
+      font-size: 28px;
+    }
+
+    .links {
+      display: flex;
+      gap: clamp(16px, 2.6vw, 48px);
+    }
+
+    .links li {
+      grid-row: auto;
+    }
+
+    .links a {
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    .left {
+      grid-area: left;
+      justify-self: end;
+      margin-right: clamp(16px, 2.6vw, 48px);
+    }
+
+    .right {
+      grid-area: right;
+      justify-self: start;
+      margin-left: clamp(16px, 2.6vw, 48px);
+    }
+
+    .actions {
+      display: flex;
+      grid-area: right;
+      justify-self: end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .actions :global(.theme-toggle) {
+      grid-row: auto;
+      grid-column: auto;
+    }
+
+    .cta {
+      grid-area: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cta {
+      gap: 14px;
+      padding: 0 5px 0 20px;
+    }
+
+    .cta .cta-label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+</style>

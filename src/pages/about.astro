@@ -1,0 +1,376 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getImage } from 'astro:assets';
+import { SITE, HERO, EDUCATION, SKILLS, CERTIFICATIONS } from '../site.config';
+import { pad } from '../lib/content';
+
+const skillCount = SKILLS.reduce((sum, g) => sum + g.items.length, 0);
+// One colour per folder, in turn
+const FOLDER_COLORS = ['#5fa77d', '#5b8fd6', '#e0a040', '#8f7ad6', '#d9684f', '#d77fa8'];
+
+// A smaller copy of the hero cut-out for the page header
+const photo = await getImage({ src: HERO.portrait.image, format: 'webp', width: 560, quality: 82 });
+---
+
+<BaseLayout title="About" description={`About ${SITE.name}, ${SITE.role} in ${SITE.location}.`}>
+  <div class="wrap">
+    <header class="page-head about-head">
+      <div>
+        <p class="eyebrow">About <span class="sep">/</span> {SITE.location}</p>
+        <h1>About me</h1>
+        <p>{SITE.role}</p>
+      </div>
+      <div class="photo">
+        <img src={photo.src} alt={HERO.portrait.alt} width="560" height={Math.round((560 * HERO.portrait.image.height) / HERO.portrait.image.width)} loading="eager" />
+      </div>
+    </header>
+
+    <div class="about-grid">
+      <!-- ✏️ Edit these paragraphs any time. -->
+      <div class="story">
+        <h2 class="lead">From automation testing to agentic engineering</h2>
+        <p>I started my engineering journey working on enterprise software automation at Siemens.</p>
+        <p>Over time, I became increasingly interested in how AI could transform the way engineering work is performed.</p>
+        <p>
+          Today, my focus is on building AI-powered automation workflows using specialized agents, context engineering,
+          reusable skills, MCP integrations and human-in-the-loop validation.
+        </p>
+        <p>
+          I believe the next generation of automation is not just about writing more test scripts. It's about designing
+          intelligent systems that can understand, execute, analyse and validate engineering tasks.
+        </p>
+        <div class="more">
+          <a class="ink-link" href="/experience">Experience</a>
+          <a class="ink-link" href="/projects">Projects</a>
+          <a class="ink-link" href="/workflows">AI Workflows</a>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section aria-labelledby="edu-title">
+          <h2 id="edu-title" class="label">Education</h2>
+          <div class="edu">
+            <span class="period">{EDUCATION.period}</span>
+            <strong>{EDUCATION.degree}</strong>
+            <span class="muted-line">{EDUCATION.school}</span>
+            <span class="muted-line">{EDUCATION.detail}</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="skills" class="skills-block" aria-labelledby="skills-title">
+      <h2 id="skills-title" class="h2">Skills</h2>
+
+      <!-- One folder per area, open by default; the agentic AI areas carry the accent -->
+      <div class="tree">
+        <div class="tree-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>
+          <span>{SKILLS.length} areas</span>
+          <span class="tree-total">{skillCount} skills</span>
+        </div>
+        <ol class="folders">
+          {
+            SKILLS.map((g, i) => (
+              <li class="folder" style={`--folder: ${FOLDER_COLORS[i % FOLDER_COLORS.length]}`} data-highlight={g.highlight ? '' : undefined}>
+                <details open>
+                  <summary>
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    <svg class="folder-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg>
+                    <h3>{pad(i + 1)}. {g.group}</h3>
+                    <span class="folder-count" aria-label={`${g.items.length} skills`}>{g.items.length}</span>
+                  </summary>
+                  <ul class="chips">
+                    {g.items.map((s) => (
+                      <li class="chip">{s}</li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="certs-block" aria-labelledby="certs-title">
+      <h2 id="certs-title" class="h2">Certifications & recognition</h2>
+      <ul class="certs">
+        {
+          CERTIFICATIONS.map((c) => (
+            <li>
+              <strong>{c.name}</strong>
+              <span>{c.detail}</span>
+              {c.link && (
+                <a class="cert-link" href={c.link.href} target="_blank" rel="noreferrer">
+                  {c.link.label} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: end;
+    gap: 32px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--text);
+  }
+  .about-head h1 {
+    margin-bottom: 8px;
+  }
+  .photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--surface-2);
+  }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: scale(1.35) translateY(9%);
+    transform-origin: 50% 0;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 72px;
+    padding: 48px 0 24px;
+  }
+  .story .lead {
+    margin-bottom: 24px;
+    max-width: 28ch;
+  }
+  .story p:not(.lead) {
+    margin: 0 0 18px;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 1.06rem;
+    font-weight: 300;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    margin-top: 28px;
+  }
+
+  .side section + section {
+    margin-top: 40px;
+  }
+  .edu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 16px 0;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  .period {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-text);
+  }
+  .edu strong {
+    font-weight: 600;
+  }
+  .muted-line {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  /* Skills: a folder per area, like a course outline */
+  .skills-block {
+    padding: 40px 0 8px;
+    scroll-margin-top: 88px;
+  }
+  .skills-block .h2 {
+    margin: 0 0 20px;
+  }
+  .tree {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .tree-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tree-head svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+  .tree-total {
+    margin-left: auto;
+    font-weight: 400;
+    opacity: 0.65;
+  }
+  .folders {
+    columns: 2;
+    column-gap: 0;
+    column-rule: 1px solid var(--border);
+    margin: 0;
+    padding: 10px;
+    list-style: none;
+  }
+  .folder {
+    break-inside: avoid;
+    padding: 0 6px;
+  }
+  .folder summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 10px;
+    border-radius: 10px;
+    list-style: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .folder summary::-webkit-details-marker {
+    display: none;
+  }
+  .folder summary:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .folder svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .chevron {
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    transition: transform 0.25s;
+  }
+  details:not([open]) .chevron {
+    transform: rotate(-90deg);
+  }
+  .folder .folder-icon {
+    width: 19px;
+    height: 19px;
+    color: var(--folder);
+    fill: color-mix(in srgb, var(--folder) 28%, transparent);
+  }
+  .folder h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .folder[data-highlight] h3 {
+    color: var(--accent-text);
+  }
+  .folder-count {
+    margin-left: auto;
+    padding-left: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .folder .chips {
+    margin: 0 0 12px 17px;
+    padding: 4px 4px 4px 28px;
+    border-left: 1px dashed var(--border);
+  }
+
+  .cert-link {
+    align-self: flex-start;
+    margin-top: 4px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .cert-link:hover {
+    color: var(--text);
+  }
+
+  .certs-block {
+    padding: 48px 0 88px;
+  }
+  .certs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--text);
+  }
+  .certs li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .certs strong {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .certs span {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1000px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+  }
+  @media (max-width: 640px) {
+    .about-head {
+      grid-template-columns: 1fr 112px;
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .photo {
+      border-radius: 12px;
+    }
+    .certs {
+      grid-template-columns: 1fr;
+    }
+    .folders {
+      columns: 1;
+      padding: 6px;
+    }
+    .folder {
+      padding: 0;
+    }
+    .folder .chips {
+      margin-left: 16px;
+      padding-left: 14px;
+    }
+    .certs-block {
+      padding: 32px 0 60px;
+    }
+  }
+</style>

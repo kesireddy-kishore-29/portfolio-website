@@ -1,0 +1,450 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Elias from '@/components/ui/elias-author-hero';
+import WelcomeNote from '../components/WelcomeNote';
+import FeaturedProject from '../components/FeaturedProject.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { SITE, HERO, INTRO, SIEMENS, HARNESS, WELCOME, RESUME } from '../site.config';
+import { SYSTEMS } from '../lib/practices';
+import { getProjects, getWorkflows, pad } from '../lib/content';
+import { getImage } from 'astro:assets';
+
+const projects = await getProjects();
+const featured = projects.find((p) => p.data.featured);
+const others = projects.filter((p) => p !== featured);
+const [harness] = await getWorkflows();
+const skillCount = HARNESS.skillGroups.reduce((sum, g) => sum + g.skills.length, 0);
+
+// The cut-out portrait, served as a lighter WebP (transparency kept)
+const portraitFile = await getImage({ src: HERO.portrait.image, format: 'webp', quality: 84 });
+const portrait = {
+  src: portraitFile.src,
+  width: HERO.portrait.image.width,
+  height: HERO.portrait.image.height,
+  alt: HERO.portrait.alt,
+};
+
+// A small copy of the same photo for the welcome note's avatar
+const avatar = await getImage({ src: HERO.portrait.image, width: 160, format: 'webp', quality: 80 });
+
+const socialLinks = [
+  { label: 'LinkedIn', href: SITE.socials.linkedin },
+  { label: 'GitHub', href: SITE.socials.github },
+  { label: 'X', href: SITE.socials.x },
+  { label: 'Email', href: SITE.email ? `mailto:${SITE.email}` : '' },
+].filter((l) => l.href);
+---
+
+<BaseLayout hideHeader>
+  <WelcomeNote client:load content={WELCOME} role={SITE.role} avatar={avatar.src} />
+  <Elias
+    client:load
+    brand={{ name: HERO.brand, href: '/' }}
+    navLinks={{
+      left: [
+        { label: 'Home', href: '/', active: true },
+        { label: 'About', href: '/about' },
+        { label: 'Experience', href: '/experience' },
+      ],
+      right: [
+        { label: 'Projects', href: '/projects' },
+        { label: 'AI Workflows', href: '/workflows' },
+      ],
+    }}
+    navCta={{ label: 'Contact', href: '#contact' }}
+    name={HERO.display}
+    label={SITE.name}
+    intro={{ roles: [HERO.name], headline: [HERO.headline], description: HERO.description, cta: HERO.cta }}
+    stats={HERO.stats}
+    portrait={portrait}
+    letter={HERO.letter}
+    socialLinks={socialLinks}
+    resume={RESUME}
+    motion={{ cursor: { readLabel: 'Open' } }}
+  />
+
+  <!-- Introduction -->
+  <section class="section intro" aria-labelledby="intro-title">
+    <div class="wrap intro-grid">
+      <div>
+        <p class="eyebrow" id="intro-title">{SITE.role}</p>
+        <p class="lead">{INTRO.lead}</p>
+      </div>
+      <aside class="where" aria-label="Where I work">
+        <p class="label">Where I work</p>
+        <ol class="roles">
+          {
+            SIEMENS.roles.map((r) => (
+              <li>
+                <span class="period">{r.period}</span>
+                <strong>{r.title}</strong>
+                <span class="org">
+                  {SIEMENS.org} · {r.type}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <a class="ink-link" href="/experience">Full experience</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- The multi-agent harness: project-agnostic -->
+  {
+    harness && (
+      <section class="section ink case" aria-labelledby="case-title">
+        <div class="wrap">
+          <p class="eyebrow">
+            Agentic automation <span class="sep">/</span> UI · API · any stack
+          </p>
+          <div class="case-grid">
+            <div class="case-intro">
+              <h2 id="case-title" class="display case-title">
+                A multi-agent harness that writes, runs <span class="accent">and heals</span> tests
+              </h2>
+              <p class="muted case-desc">{harness.data.description}</p>
+              <p class="case-applied">{HARNESS.applied}</p>
+              {harness.data.results.map((r) => (
+                <p class="case-result">
+                  <span class="case-value">{r.value}</span>
+                  <span class="case-label">{r.label}</span>
+                </p>
+              ))}
+              <a class="ink-btn" href={`/workflows/${harness.id}/`}>
+                How it works <span class="mark" aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="chain-wrap">
+              <ol class="chain" aria-label="The orchestrator and its five specialists">
+                {[HARNESS.orchestrator, ...HARNESS.specialists].map((a, i) => (
+                  <li>
+                    <span class="cnum">{pad(i + 1)}</span>
+                    <strong>{a.name}</strong>
+                    <span class="cjob">{a.job}</span>
+                  </li>
+                ))}
+                <li class="gate">
+                  <span class="cnum">✓</span>
+                  <strong>You</strong>
+                  <span class="cjob">Describe the feature, answer what you saw on a failure, read the final report.</span>
+                </li>
+              </ol>
+              <p class="skills-note">
+                <span class="accent">+ {skillCount} skills</span> loaded on demand:{' '}
+                {HARNESS.skillGroups.map((g) => g.name).join(' · ')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Independent projects -->
+  <section class="section" aria-labelledby="projects-title">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Independent projects <span class="sep">/</span> Built on my own time</p>
+          <h2 id="projects-title">Projects</h2>
+        </div>
+        <a class="ink-link" href="/projects">All projects</a>
+      </header>
+
+      {featured && <FeaturedProject project={featured} />}
+
+      <ol class="rows">
+        {others.map((p) => <ProjectRow project={p} />)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- How I build with agentic AI -->
+  <section class="section approach" aria-labelledby="approach-title">
+    <div class="wrap">
+      <p class="eyebrow">AI Workflows <span class="sep">/</span> How I work</p>
+      <h2 id="approach-title" class="display approach-title">How I build with <span class="accent">agentic AI</span></h2>
+      <div class="approach-grid">
+        <div>
+          <p class="muted approach-body">
+            Seven pillars that turn an AI assistant into an automation system you can check.
+          </p>
+          <a class="ink-btn" href="/workflows">See the agents at work <span class="mark" aria-hidden="true">→</span></a>
+        </div>
+        <ol class="practices">
+          {
+            SYSTEMS.map((s, i) => (
+              <li>
+                <a href={`/workflows/#${s.id}`}>
+                  <span class="pnum">{pad(i + 1)}</span>
+                  <span class="ptext">
+                    <span class="pname">{s.name}</span>
+                    <span class="pdesc">{s.description}</span>
+                  </span>
+                  <span class="parrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ── Introduction ── */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 72px;
+    align-items: start;
+  }
+  .intro .lead {
+    max-width: 30ch;
+    font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+    line-height: 1.22;
+  }
+  .roles {
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--text);
+  }
+  .roles li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .period {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-text);
+  }
+  .roles strong {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .org {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ── Featured case study ── */
+  .case-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+  }
+  .case-title {
+    margin: 0 0 22px;
+    font-size: clamp(2.1rem, 4.6vw, 4.1rem);
+    line-height: 0.92;
+  }
+  .case-desc {
+    margin: 0 0 28px;
+    max-width: 50ch;
+    font-size: 1.08rem;
+  }
+  /* The one result: a big figure with its label beside it */
+  .case-applied {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .case-result {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 0 32px;
+    padding: 18px 0;
+    border-top: 1px solid rgb(246 244 240 / 0.16);
+    border-bottom: 1px solid rgb(246 244 240 / 0.16);
+  }
+  .case-value {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+  }
+  .case-label {
+    max-width: 26ch;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: rgb(246 244 240 / 0.75);
+  }
+  .chain {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chain li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 180px) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgb(246 244 240 / 0.14);
+  }
+  .chain li:first-child {
+    border-top: 1px solid rgb(246 244 240 / 0.14);
+  }
+  .cnum {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+  .chain strong {
+    font-weight: 600;
+  }
+  .cjob {
+    font-size: 0.92rem;
+    color: rgb(246 244 240 / 0.68);
+    font-weight: 300;
+  }
+  .gate {
+    margin-top: 10px;
+    border: 1px solid var(--accent) !important;
+    border-radius: 12px;
+    padding-inline: 12px !important;
+    grid-template-columns: 32px minmax(0, 168px) minmax(0, 1fr) !important;
+  }
+  .skills-note {
+    margin: 18px 0 0;
+    font-size: 0.9rem;
+    color: rgb(246 244 240 / 0.68);
+  }
+
+  /* ── Projects ── */
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ── Approach ── */
+  .approach {
+    border-top: 1px solid var(--border);
+  }
+  .approach-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 64px;
+    align-items: start;
+  }
+  /* One line across the section, as large as the page allows (the title is 14.4em wide) */
+  .approach-title {
+    margin: 0 0 36px;
+    white-space: nowrap;
+    font-size: min(4.6rem, (100vw - 2 * var(--gutter) - 24px) / 14.6);
+  }
+  /* An odd last pillar takes the whole row, so the two columns end level */
+  .practices li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .approach-body {
+    margin: 0 0 28px;
+    max-width: 46ch;
+    font-size: 1.08rem;
+  }
+  .practices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--text);
+  }
+  .practices a {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .pnum {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent-text);
+  }
+  .ptext {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pname {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pdesc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .parrow {
+    color: var(--faint);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.3s;
+  }
+  .practices a:hover .pname {
+    color: var(--accent-text);
+  }
+  .practices a:hover .parrow {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1100px) {
+    .intro-grid,
+    .case-grid,
+    .approach-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+  @media (max-width: 640px) {
+    .chain li {
+      grid-template-columns: 34px minmax(0, 1fr);
+      row-gap: 2px;
+    }
+    .cjob {
+      grid-column: 2;
+    }
+    .gate {
+      grid-template-columns: 26px minmax(0, 1fr) !important;
+    }
+    .practices {
+      grid-template-columns: 1fr;
+    }
+    /* Too narrow for one line at a readable size, so "agentic AI" takes the second */
+    .approach-title {
+      white-space: normal;
+      font-size: min(3rem, (100vw - 2 * var(--gutter)) / 8.8);
+    }
+    .approach-title .accent {
+      display: block;
+    }
+  }
+</style>

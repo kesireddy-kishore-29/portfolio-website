@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FeaturedProject from '../../components/FeaturedProject.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import { getProjects, getWorkflows, pad } from '../../lib/content';
+
+const projects = await getProjects();
+const featured = projects.find((p) => p.data.featured);
+const rest = projects.filter((p) => p !== featured);
+const [harness] = await getWorkflows();
+
+// Group the rest, keeping the order in which groups first appear
+const groups = new Map<string, typeof rest>();
+for (const p of rest) {
+  if (!groups.has(p.data.group)) groups.set(p.data.group, []);
+  groups.get(p.data.group)!.push(p);
+}
+
+const GROUP_NOTES: Record<string, string> = {
+  'Automation frameworks':
+    'A family of four that share feature IDs and an evidence layout. Each runs a live smoke against dotstrap.com.',
+  'Delivery tooling': 'Getting from a new build to a test report without manual steps.',
+  'Product concept': 'Where I used Claude Code to design an architecture before writing business logic.',
+};
+---
+
+<BaseLayout
+  title="Projects"
+  description="Independent projects: MCP tooling for test plans, four automation frameworks, delivery tooling and a product concept."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Independent projects <span class="sep">/</span> {pad(projects.length)}</p>
+      <h1>Projects</h1>
+      <p>
+        MCP tooling, automation frameworks, delivery tooling and a product concept, built on my own time. These are
+        independent projects, not Siemens production deployments.
+      </p>
+    </header>
+
+    {
+      harness && (
+        <a class="siemens-note" href={`/workflows/${harness.id}/`}>
+          <span class="tag">Professional work</span>
+          <span class="text">
+            Looking for the multi-agent test harness? See how it works and what I achieved with it.
+          </span>
+          <span class="go" aria-hidden="true">
+            →
+          </span>
+        </a>
+      )
+    }
+
+    {featured && <FeaturedProject project={featured} detail />}
+
+    {
+      [...groups.entries()].map(([group, items]) => (
+        <section class="group" aria-labelledby={`g-${items[0].id}`}>
+          <header class="group-head">
+            <h2 id={`g-${items[0].id}`}>
+              {group} <span>{pad(items.length)}</span>
+            </h2>
+            {GROUP_NOTES[group] && <p>{GROUP_NOTES[group]}</p>}
+          </header>
+          <ol class="rows">
+            {items.map((p) => (
+              <ProjectRow project={p} />
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .siemens-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .siemens-note:hover {
+    color: var(--text);
+  }
+  .siemens-note .tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .siemens-note .text {
+    font-size: 0.97rem;
+  }
+  .siemens-note .go {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .siemens-note:hover .go {
+    transform: translateX(3px);
+  }
+  .group {
+    margin-top: 64px;
+  }
+  .group:last-child {
+    margin-bottom: 80px;
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--text);
+  }
+  .group-head h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+    line-height: 1;
+  }
+  .group-head h2 span {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    color: var(--accent-text);
+  }
+  .group-head p {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 640px) {
+    .siemens-note {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .siemens-note .tag {
+      grid-column: 1 / -1;
+    }
+    .group {
+      margin-top: 48px;
+    }
+  }
+</style>

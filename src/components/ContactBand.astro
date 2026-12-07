@@ -1,0 +1,81 @@
+---
+// The contact band at the bottom of every page; the menu's Contact button jumps here
+import { SITE } from '../site.config';
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <p class="eyebrow">Contact <span class="sep">/</span> {SITE.location}</p>
+    <h2 id="contact-title" class="display contact-title">Let's build<br /><span class="accent">intelligent systems.</span></h2>
+    <div class="contact-row">
+      <p>
+        Interested in agentic AI and intelligent automation? Let's connect.
+      </p>
+      <div class="contact-actions">
+        <a class="email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <span class="socials">
+          <a class="ink-link" href={SITE.socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a class="ink-link" href={SITE.socials.github} target="_blank" rel="noreferrer">GitHub</a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--surface-2);
+    padding-block: 96px;
+    scroll-margin-top: 72px;
+  }
+  .contact-title {
+    margin: 0 0 32px;
+    font-size: clamp(1.5rem, 7vw, 4.75rem); /* "intelligent systems." is ~11.5em wide: 7vw keeps it on one line down to 320px */
+    line-height: 0.95;
+  }
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--text);
+  }
+  .contact-row p {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 1.1rem;
+  }
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 32px;
+  }
+  /* The address itself, so it can be read and copied */
+  .email {
+    font-weight: 600;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    overflow-wrap: anywhere;
+  }
+  .email:hover {
+    color: var(--accent-text);
+  }
+  .socials {
+    display: flex;
+    gap: 28px;
+  }
+  @media (max-width: 640px) {
+    .contact {
+      padding-block: 64px;
+    }
+  }
+</style>

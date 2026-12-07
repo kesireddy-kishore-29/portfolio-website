@@ -1,0 +1,383 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlowExplorer from '../../components/flow/FlowExplorer';
+import { getWorkflows, getProjects, pad } from '../../lib/content';
+import { COMPARISON, SYSTEMS } from '../../lib/practices';
+import { HARNESS } from '../../site.config';
+import { ActivityIcon, BookOpenIcon, NetworkIcon, PlugIcon, PuzzleIcon, UserCheckIcon, WebhookIcon } from 'lucide-react';
+
+const workflows = await getWorkflows();
+const mcpProject = (await getProjects()).find((p) => p.data.stack.includes('MCP'));
+
+// One icon per pillar, by its id
+const ICONS: Record<string, typeof NetworkIcon> = {
+  'multi-agent-systems': NetworkIcon,
+  'context-engineering': BookOpenIcon,
+  'reusable-skills': PuzzleIcon,
+  'mcp-integrations': PlugIcon,
+  hooks: WebhookIcon,
+  'self-healing': ActivityIcon,
+  'human-in-the-loop': UserCheckIcon,
+};
+---
+
+<BaseLayout
+  title="AI Workflows"
+  description="How I build with agentic AI: multi-agent systems, context engineering, reusable skills, MCP integrations, hooks, self-healing and human-in-the-loop validation."
+>
+  <!-- The agents at work: the first thing on the page, filling the screen like an app -->
+  <section class="studio" aria-label="Agent workflows, step by step">
+    <FlowExplorer client:load flows={['harness', 'schedule']} />
+  </section>
+
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">AI Workflows <span class="sep">/</span> Agentic automation</p>
+      <h1>How I build with <span class="accent">agentic AI</span></h1>
+      <p>
+        Prompting an assistant gets you a draft. Engineering a workflow around it gets you a result you can check.
+      </p>
+    </header>
+  </div>
+
+  <!-- The seven pillars -->
+  <section class="section blocks-section" aria-labelledby="blocks-title">
+    <div class="wrap">
+      <p class="label">01 <span class="accent">/</span> The pillars</p>
+      <h2 id="blocks-title" class="h2">Seven pillars of an agentic system</h2>
+      <ol class="blocks">
+        {
+          SYSTEMS.map((s, i) => {
+            const Icon = ICONS[s.id];
+            return (
+              <li class="block" id={s.id}>
+                <div class="block-top">
+                  <span class="bnum">{pad(i + 1)}</span>
+                  {Icon && <Icon size={22} strokeWidth={1.8} aria-hidden="true" />}
+                </div>
+                <h3>{s.name}</h3>
+                <p>{s.description}</p>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Prompting vs engineering -->
+  <section class="section versus-section" aria-labelledby="versus-title">
+    <div class="wrap">
+      <p class="label">02 <span class="accent">/</span> The difference</p>
+      <h2 id="versus-title" class="h2">Prompting vs engineering</h2>
+      <div class="versus" role="table" aria-label="Prompting an assistant compared with engineering an agentic workflow">
+        <div class="vrow vhead" role="row">
+          <span role="columnheader"></span>
+          <span role="columnheader">Prompting an assistant</span>
+          <span role="columnheader">Engineering an agentic workflow</span>
+        </div>
+        {
+          COMPARISON.map((c) => (
+            <div class="vrow" role="row">
+              <span class="aspect" role="rowheader">
+                {c.aspect}
+              </span>
+              <span class="prompting" role="cell">
+                {c.prompting}
+              </span>
+              <span class="engineering" role="cell">
+                {c.engineering}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Where it has been applied -->
+  <section class="section ink" aria-labelledby="cases-title">
+    <div class="wrap">
+      <p class="label">03 <span class="accent">/</span> Applied</p>
+      <h2 id="cases-title" class="h2">The same harness, applied at work</h2>
+      <div class="cases">
+        {
+          workflows.map((w) => (
+            <a class="case main-case" href={`/workflows/${w.id}/`}>
+              <span class="ctag">{HARNESS.applied}</span>
+              <h3>{w.data.title}</h3>
+              <p class="muted">{w.data.description}</p>
+              {w.data.results.length > 0 && (
+                <dl>
+                  {w.data.results.map((r) => (
+                    <div>
+                      <dt>{r.label}</dt>
+                      <dd>{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <span class="more">
+                How the harness works <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))
+        }
+        {
+          mcpProject && (
+            <a class="case" href={`/projects/${mcpProject.id}/`}>
+              <span class="ctag">Independent project · MCP</span>
+              <h3>{mcpProject.data.title}</h3>
+              <p class="muted">{mcpProject.data.summary}</p>
+              <span class="more">
+                See the project <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* One line, as large as the page allows: the title is 14.4em wide in the display face */
+  .page-head h1 {
+    white-space: nowrap;
+    font-size: min(5.5rem, (100vw - 2 * var(--gutter) - 24px) / 14.6);
+  }
+  /* A phone is too narrow for one line at a readable size, so "agentic AI" takes the second */
+  @media (max-width: 639px) {
+    .page-head h1 {
+      white-space: normal;
+      font-size: min(3rem, (100vw - 2 * var(--gutter)) / 8.8);
+    }
+    .page-head h1 .accent {
+      display: block;
+    }
+  }
+
+  /* ── The agents at work: edge to edge, one screen tall on laptops ── */
+  .studio {
+    padding: 12px var(--gutter) 0;
+  }
+  @media (min-width: 1280px) {
+    .studio {
+      --fx-height: max(660px, calc(100dvh - var(--header-h, 73px) - 24px));
+      padding: 12px;
+    }
+  }
+  /* ── The seven pillars: four across, the first one double width, so both rows end flush ── */
+  .blocks-section {
+    border-top: 1px solid var(--border);
+  }
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    scroll-margin-top: 96px;
+    transition:
+      border-color 0.3s,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .block:first-child {
+    grid-column: span 2;
+  }
+  .block:hover {
+    border-color: color-mix(in srgb, var(--text) 35%, transparent);
+    transform: translateY(-3px);
+  }
+  .block:target {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .block-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: var(--accent-text);
+  }
+  .bnum {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .block h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    font-size: 1.3rem;
+    line-height: 1.05;
+  }
+  .block p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  /* ── Prompting vs engineering ── */
+  .versus-section {
+    border-top: 1px solid var(--border);
+  }
+  .versus {
+    border-top: 1px solid var(--text);
+  }
+  .vrow {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .vhead {
+    padding: 14px 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .vhead span:last-child {
+    color: var(--accent-text);
+  }
+  .aspect {
+    font-weight: 600;
+  }
+  .prompting {
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .engineering {
+    font-weight: 500;
+  }
+  .engineering::before {
+    content: '→';
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  /* ── Case studies ── */
+  .cases {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .case {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+    border: 1px solid rgb(246 244 240 / 0.2);
+    border-radius: 16px;
+    color: var(--bg);
+    text-decoration: none;
+    transition: border-color 0.3s;
+  }
+  .case:hover {
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+  .ctag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .case h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  }
+  .case p {
+    margin: 0;
+  }
+  .case dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 6px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid rgb(246 244 240 / 0.16);
+  }
+  .case dl > div {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+  }
+  .case dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .case dt {
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: rgb(246 244 240 / 0.68);
+  }
+  .more {
+    margin-top: auto;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .more span {
+    color: var(--accent);
+  }
+
+  @media (max-width: 1100px) {
+    .blocks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cases {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .vrow {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .vhead {
+      display: none;
+    }
+    .prompting::before {
+      content: 'Prompting: ';
+      font-weight: 500;
+    }
+    .blocks {
+      grid-template-columns: 1fr;
+    }
+    .block:first-child {
+      grid-column: auto;
+    }
+  }
+</style>

@@ -1,0 +1,190 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhasePipeline from '../../components/PhasePipeline.astro';
+import HarnessDiagram from '../../components/HarnessDiagram.astro';
+import Contents from '../../components/Contents.astro';
+import { getWorkflows, type Workflow } from '../../lib/content';
+import { HARNESS } from '../../site.config';
+
+export async function getStaticPaths() {
+  const workflows = await getWorkflows();
+  return workflows.map((workflow) => ({ params: { slug: workflow.id }, props: { workflow } }));
+}
+
+const { workflow } = Astro.props as { workflow: Workflow };
+const { Content, headings } = await render(workflow);
+const { title, description, context, tools, results, phases, diagram } = workflow.data;
+
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const say = (n: number) => WORDS[n] ?? String(n);
+const stepCount = phases.reduce((sum, p) => sum + p.steps.length, 0);
+const workflowTitle = `${say(stepCount)} steps, ${say(phases.length).toLowerCase()} phases`;
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <article>
+    <div class="wrap">
+      <a href="/workflows" class="back">← AI Workflows</a>
+      <header class="page-head cs-head">
+        <p class="eyebrow">How it works <span class="sep">/</span> {context}</p>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <ul class="chips tools" aria-label="Tools">
+          {tools.map((t) => <li class="chip">{t}</li>)}
+        </ul>
+      </header>
+
+      {
+        results.length > 0 && (
+          <>
+          {diagram === 'multi-agent-harness' && <p class="applied" id="applied-title">{HARNESS.applied}</p>}
+          <dl class="results" aria-labelledby={diagram === 'multi-agent-harness' ? 'applied-title' : undefined}>
+            {results.map((r) => (
+              <div>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          </>
+        )
+      }
+    </div>
+
+    {
+      phases.length > 0 && (
+        <section class="section" aria-labelledby="workflow-title">
+          <div class="wrap">
+            <p class="label">01 <span class="accent">/</span> The workflow</p>
+            <h2 id="workflow-title" class="h2">
+              {workflowTitle}
+            </h2>
+            <PhasePipeline phases={phases} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      diagram === 'multi-agent-harness' && (
+        <section class="section arch" aria-labelledby="arch-title">
+          <div class="wrap">
+            <p class="label">02 <span class="accent">/</span> Architecture</p>
+            <h2 id="arch-title" class="h2">
+              One orchestrator, five specialists, you
+            </h2>
+            <HarnessDiagram />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section details" aria-label="Details">
+      <div class="wrap details-grid">
+        <div class="details-side">
+          <p class="label">03 <span class="accent">/</span> The details</p>
+          <Contents headings={headings} />
+        </div>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .cs-head {
+    padding-top: 20px;
+  }
+  .cs-head h1 {
+    max-width: 18ch;
+    font-size: clamp(2.3rem, 6vw, 5rem);
+  }
+  .tools {
+    margin-top: 22px;
+  }
+  /* Results: each a big figure with its label beside it */
+  .results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 48px;
+    margin: 0;
+    border-top: 1px solid var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  .applied {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .results > div {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 0;
+  }
+  .results dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+  }
+  .results dt {
+    max-width: 28ch;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .arch {
+    border-top: 1px solid var(--border);
+  }
+  .details {
+    border-top: 1px solid var(--border);
+  }
+  .details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+  .details-side {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+  .details-side .label {
+    margin-bottom: 16px;
+  }
+  .details .prose {
+    max-width: 70ch;
+  }
+  .details .prose :global(h2) {
+    scroll-margin-top: 96px;
+  }
+  .details .prose > :global(h2:first-child) {
+    margin-top: 0;
+  }
+  @media (max-width: 1100px) {
+    .details-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    /* Narrow: the contents above the text, a list to jump from */
+    .details-side {
+      position: static;
+      margin-bottom: 24px;
+    }
+    .details-side :global(.toc-foot) {
+      display: none;
+    }
+  }
+</style>

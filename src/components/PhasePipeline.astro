@@ -1,0 +1,171 @@
+---
+// A workflow drawn as phases left to right, each with its owner and numbered steps
+import { pad } from '../lib/content';
+
+interface Props {
+  phases: { name: string; owner: string; steps: { name: string; detail: string }[] }[];
+}
+const { phases } = Astro.props;
+
+// Number the steps straight through all phases
+let count = 0;
+const numbered = phases.map((p) => ({ ...p, steps: p.steps.map((s) => ({ ...s, n: ++count })) }));
+// Phases with more steps get wider columns
+const columns = phases.map((p) => `minmax(0, ${p.steps.length > 1 ? 1.5 : 1}fr)`).join(' ');
+---
+
+<ol class="phases" style={`--columns: ${columns}`}>
+  {
+    numbered.map((p, i) => (
+      <li class="phase">
+        <header>
+          <span class="pnum">Phase {i + 1}</span>
+          <strong>{p.name}</strong>
+          <span class="owner">{p.owner}</span>
+        </header>
+        <ol class="steps">
+          {p.steps.map((s) => (
+            <li>
+              <span class="snum">{pad(s.n)}</span>
+              <div>
+                <strong>{s.name}</strong>
+                <p>{s.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .phases {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 0 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .phase header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 0 18px;
+    border-top: 2px solid var(--text);
+  }
+  /* Arrow to the next phase */
+  .phase:not(:last-child) header::after {
+    content: '→';
+    position: absolute;
+    top: -13px;
+    right: -16px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 13px;
+    line-height: 1;
+  }
+  .pnum {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .phase header strong {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    font-size: 1.45rem;
+    line-height: 1;
+  }
+  .owner {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .steps {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .snum {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.15rem;
+    line-height: 1.1;
+    color: var(--accent);
+  }
+  .steps strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .steps p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Tablets and phones: one phase per row, its label beside or above its steps */
+  @media (max-width: 1100px) {
+    .phases {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .phase {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 20px;
+      padding-bottom: 24px;
+    }
+    .phase header {
+      padding-top: 12px;
+    }
+    .phase:not(:last-child) header::after {
+      content: '↓';
+      top: auto;
+      bottom: -8px;
+      right: auto;
+      left: 0;
+    }
+    .phase .steps {
+      padding-top: 14px;
+    }
+  }
+  @media (max-width: 640px) {
+    .phase {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .phase header {
+      padding-bottom: 12px;
+    }
+    .phase:not(:last-child) header::after {
+      display: none;
+    }
+    .phase .steps {
+      padding-top: 0;
+    }
+  }
+</style>

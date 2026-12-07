@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, slugify, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const byTag = new Map<string, { name: string; posts: Post[] }>();
+  for (const post of posts) {
+    for (const t of post.data.tags) {
+      const key = slugify(t);
+      if (!byTag.has(key)) byTag.set(key, { name: t, posts: [] });
+      byTag.get(key)!.posts.push(post);
+    }
+  }
+  return [...byTag.entries()].map(([tag, v]) => ({ params: { tag }, props: v }));
+}
+
+const { name, posts } = Astro.props as { name: string; posts: Post[] };
+---
+
+<BaseLayout title={`#${name}`} description={`Posts tagged ${name}.`}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <p class="eyebrow"><a href="/blog">Blog</a> / tag</p>
+      <h1>#{name}</h1>
+      <p>{posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged “{name}”.</p>
+    </header>
+    <PostList posts={posts} />
+  </div>
+</BaseLayout>
+
+<style>
+  .eyebrow a {
+    text-decoration: none;
+  }
+</style>

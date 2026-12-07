@@ -1,0 +1,728 @@
+/* ───────────── The welcome note on the home page ───────────── */
+
+.wn {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-family: var(--font-sans);
+  color: var(--text);
+}
+
+.wn-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(255 72 41 / 0.16), transparent 60%),
+    rgb(23 20 18 / 0.55);
+  backdrop-filter: blur(6px) saturate(0.9);
+  -webkit-backdrop-filter: blur(6px) saturate(0.9);
+}
+
+/* Holds the card; scaled down as a whole when a short window cannot fit it */
+.wn-fit {
+  position: relative;
+  width: min(100%, 640px);
+  perspective: 1400px;
+  transform-origin: 50% 50%;
+}
+
+.wn-card {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 30px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.8) inset,
+    0 2px 4px rgb(23 20 18 / 0.06),
+    0 40px 80px -30px rgb(23 20 18 / 0.6);
+  transform-origin: 50% 100%;
+  outline: none;
+}
+
+/* A warm light in the corner that drifts slowly */
+.wn-glow {
+  position: absolute;
+  top: -120px;
+  right: -110px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 72 41 / 0.2), rgb(255 159 128 / 0.08) 45%, transparent 70%);
+  pointer-events: none;
+  animation: wn-drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes wn-drift {
+  to {
+    transform: translate(-36px, 28px) scale(1.12);
+  }
+}
+
+/* ── Who it is from ── */
+.wn-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.wn-avatar {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: #2a2725;
+  background-repeat: no-repeat;
+  background-size: 205%;
+  background-position: 50% 11%;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.wn-from {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wn-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.wn-live {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.wn-live::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  animation: wn-ping 1.8s ease-out infinite;
+}
+
+@keyframes wn-ping {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.wn-role {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* ── Title and lead ── */
+.wn-title {
+  position: relative;
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 6vw, 2.35rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.wn-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.wn-word > span {
+  display: inline-block;
+}
+
+.wn-accent {
+  color: var(--accent);
+}
+
+.wn-last {
+  white-space: nowrap;
+}
+
+.wn-wave {
+  display: inline-block;
+  margin-left: 0.25em;
+  transform-origin: 70% 80%;
+}
+
+.wn-lead {
+  position: relative;
+  margin: 0 0 22px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+/* ── Section labels: a mono heading with a hairline after it ── */
+.wn-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.wn-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── The journey: three stops joined by a line that draws from one to the next ── */
+.wn-journey {
+  --dot: 34px;
+  --gap: 14px;
+  position: relative;
+  display: grid;
+  gap: var(--gap);
+  margin: 0 0 22px;
+  padding: 16px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.wn-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--dot) 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.wn-segment {
+  position: absolute;
+  top: calc(var(--dot) + 5px);
+  left: calc(var(--dot) / 2 - 1px);
+  width: 2px;
+  height: calc(100% + var(--gap) - var(--dot) - 10px);
+  border-radius: 2px;
+  background: repeating-linear-gradient(180deg, var(--text) 0 6px, transparent 6px 10px);
+  transform-origin: 50% 0;
+  opacity: 0.55;
+}
+
+.wn-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--text);
+  box-shadow: 0 2px 0 var(--text);
+  color: var(--text);
+}
+
+.wn-dot svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+
+.wn-stop[data-now] .wn-dot {
+  background: var(--accent);
+  border-color: var(--text);
+  color: #fff;
+}
+
+/* Where it is heading keeps a slow pulse */
+.wn-stop[data-now] .wn-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: wn-ping 2.2s ease-out 1.8s infinite;
+}
+
+.wn-stop-text {
+  display: grid;
+  gap: 3px;
+}
+
+.wn-when {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.wn-stop-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.wn-stop[data-now] .wn-stop-title {
+  color: var(--accent-text);
+}
+
+.wn-stop-detail {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── The note itself ── */
+.wn-body {
+  margin: 0 0 16px;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.wn-quote {
+  margin: 0 0 20px;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* ── Roles ── */
+.wn-roles {
+  margin: 0 0 20px;
+}
+
+.wn-roles-intro {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.wn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.wn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.wn-chip::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.wn-chip[data-ai] {
+  border-color: rgb(255 72 41 / 0.35);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.wn-chip[data-ai]::before {
+  background: var(--accent);
+}
+
+.wn-roles-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.wn-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 22px;
+}
+
+.wn-thanks {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.wn-signature {
+  position: relative;
+  display: inline-grid;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.wn-signature svg {
+  width: 100%;
+  height: 12px;
+  margin-top: 1px;
+  overflow: visible;
+}
+
+.wn-signature path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* ── Tick, then OK ── */
+.wn-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin: 0 -30px;
+  padding: 16px 30px 22px;
+  background: linear-gradient(to bottom, rgb(251 249 245 / 0.92), var(--surface) 30%);
+  border-top: 1px dashed var(--border);
+}
+
+.wn-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wn-check-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wn-box {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1.5px solid var(--text);
+  box-shadow: 0 2px 0 var(--text);
+  transition:
+    background 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s ease;
+}
+
+.wn-box svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wn-box path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wn-check:hover .wn-box {
+  transform: translateY(-1px);
+}
+
+.wn-check[data-checked] .wn-box {
+  background: var(--accent);
+  transform: scale(1.06);
+}
+
+.wn-check[data-nudged] .wn-box {
+  border-color: var(--accent);
+  box-shadow:
+    0 2px 0 var(--accent),
+    0 0 0 4px rgb(255 72 41 / 0.18);
+}
+
+.wn-check[data-nudged] .wn-check-label {
+  color: var(--accent-text);
+}
+
+.wn-check-input:focus-visible + .wn-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wn-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.wn-hint {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.wn-ok {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 112px;
+  padding: 12px 22px;
+  overflow: hidden;
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font: 700 15px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--accent);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.wn-ok svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A light sweeps across once it is ready */
+.wn-ok::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+
+.wn-ok:not([aria-disabled='true'])::after {
+  animation: wn-sweep 0.9s ease-out 0.1s;
+}
+
+@keyframes wn-sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+.wn-ok:not([aria-disabled='true']):hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--text);
+}
+
+.wn-ok:not([aria-disabled='true']):hover svg {
+  transform: translateX(3px);
+}
+
+.wn-ok[aria-disabled='true'] {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Tablets and up: the whole note shows at once, never scrolling (it scales to fit instead) ── */
+@media (min-width: 700px) {
+  .wn-card {
+    max-height: none;
+    overflow: hidden;
+  }
+}
+
+/* ── Wide screens: two columns, so the note is about half as tall ── */
+@media (min-width: 860px) {
+  .wn-fit {
+    width: min(100%, 1060px);
+  }
+
+  .wn-card {
+    padding: 26px 34px 0;
+  }
+
+  .wn-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wn-col:first-child {
+    padding-right: 32px;
+  }
+
+  .wn-col + .wn-col {
+    padding-left: 32px;
+    border-left: 1px dashed var(--border);
+  }
+
+  .wn-title {
+    font-size: 2rem;
+  }
+
+  .wn-journey {
+    margin-bottom: 22px;
+  }
+
+  .wn-body {
+    margin-top: 4px;
+  }
+
+  .wn-foot {
+    margin: 0 -34px;
+    padding: 16px 34px 20px;
+  }
+}
+
+/* ── Phones: the journey reads top to bottom, and OK spans the width ── */
+@media (max-width: 560px) {
+  .wn {
+    padding: 12px;
+  }
+
+  .wn-card {
+    max-height: calc(100dvh - 24px);
+    padding: 20px 20px 0;
+    border-radius: 20px;
+  }
+
+  .wn-head {
+    margin-bottom: 14px;
+  }
+
+  .wn-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .wn-title {
+    font-size: 1.6rem;
+  }
+
+  .wn-lead {
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .wn-body {
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .wn-quote {
+    margin-bottom: 16px;
+    font-size: 15.5px;
+  }
+
+  .wn-sign {
+    margin-bottom: 18px;
+  }
+
+  .wn-stop-detail {
+    font-size: 13px;
+  }
+
+  .wn-journey {
+    --dot: 32px;
+    --gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 12px;
+  }
+
+  .wn-stop {
+    gap: 12px;
+  }
+
+  .wn-roles-intro,
+  .wn-roles-note {
+    font-size: 14.5px;
+  }
+
+  .wn-chip {
+    font-size: 12.5px;
+    padding: 5px 10px;
+  }
+
+  .wn-foot {
+    margin: 0 -20px;
+    padding: 14px 20px 18px;
+  }
+
+  .wn-actions {
+    width: 100%;
+  }
+
+  .wn-ok {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wn-glow,
+  .wn-live::after,
+  .wn-stop[data-now] .wn-dot::after,
+  .wn-ok::after {
+    animation: none;
+  }
+}

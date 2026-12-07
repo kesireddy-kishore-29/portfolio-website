@@ -1,0 +1,79 @@
+---
+import { SITE, HERO } from '../site.config';
+
+const year = new Date().getFullYear();
+const links = [
+  { label: 'LinkedIn', href: SITE.socials.linkedin },
+  { label: 'GitHub', href: SITE.socials.github },
+  { label: 'X', href: SITE.socials.x },
+  { label: 'Email', href: SITE.email ? `mailto:${SITE.email}` : '' },
+].filter((l) => l.href);
+---
+
+<footer class="site-footer">
+  <div class="wrap row">
+    <a href="/" class="mark display">{HERO.brand}</a>
+    <p>© {year} {SITE.name} · {SITE.location}</p>
+    <ul>
+      {
+        links.map((l, i) => (
+          <>
+            {i > 0 && (
+              <li class="sep" aria-hidden="true">
+                /
+              </li>
+            )}
+            <li>
+              <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
+                {l.label}
+              </a>
+            </li>
+          </>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .mark {
+    font-size: 22px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: -0.045em;
+  }
+  p {
+    margin: 0;
+  }
+  ul {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sep {
+    color: var(--accent);
+  }
+  ul a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  ul a:hover {
+    color: var(--accent-text);
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+// How Playwright Test Plan Kit connects an AI client to Azure DevOps and Playwright through MCP
+const tools = ['Run tests', 'Summarize results', 'Fetch a test case', 'List a suite', 'Generate a skeleton', 'Suggest locators'];
+---
+
+<figure class="mcp" aria-label="Architecture of Playwright Test Plan Kit">
+  <div class="node client">
+    <span class="tag">AI client</span>
+    <strong>Claude Desktop · Claude Code · VS Code</strong>
+    <span class="note">Asks for test work in plain language</span>
+  </div>
+
+  <div class="link" aria-hidden="true"><span>MCP · stdio</span></div>
+
+  <div class="node server">
+    <span class="tag">MCP server</span>
+    <strong>Test Plan Kit</strong>
+    <ul>
+      {tools.map((t) => <li>{t}</li>)}
+    </ul>
+  </div>
+
+  <div class="link" aria-hidden="true"><span>calls</span></div>
+
+  <div class="targets">
+    <div class="node">
+      <span class="tag">Azure DevOps · REST API</span>
+      <strong>Test Plans</strong>
+      <span class="note">Plans, suites, cases, shared steps</span>
+    </div>
+    <div class="node">
+      <span class="tag">Playwright</span>
+      <strong>Test suite</strong>
+      <span class="note">Skeletons, runs, results</span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .mcp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1.05fr) 84px minmax(0, 1fr);
+    align-items: center;
+    margin: 0;
+  }
+  .node {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .node strong {
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+  .server {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .server .tag {
+    color: var(--accent);
+  }
+  .server ul {
+    display: grid;
+    gap: 5px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.82rem;
+    color: rgb(246 244 240 / 0.78);
+  }
+  .server li::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 2px;
+  }
+  .targets {
+    display: grid;
+    gap: 12px;
+  }
+  /* A two-way connector with its label above the line */
+  .link {
+    position: relative;
+    height: 100%;
+    min-height: 40px;
+    display: grid;
+    place-items: center;
+  }
+  .link::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 50%;
+    height: 1px;
+    background: var(--text);
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    top: calc(50% - 4px);
+    border: 4px solid transparent;
+    border-left: 6px solid var(--text);
+  }
+  .link span {
+    position: relative;
+    top: -14px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .mcp {
+      grid-template-columns: 1fr;
+    }
+    .link {
+      height: 44px;
+    }
+    .link::before {
+      left: 50%;
+      right: auto;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      height: auto;
+    }
+    .link::after {
+      right: auto;
+      left: calc(50% - 4px);
+      top: auto;
+      bottom: 2px;
+      border: 4px solid transparent;
+      border-top: 6px solid var(--text);
+    }
+    .link span {
+      top: 0;
+      left: 52px;
+    }
+  }
+</style>

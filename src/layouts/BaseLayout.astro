@@ -1,0 +1,115 @@
+---
+import '@fontsource/inter/900.css';
+import '@fontsource/figtree/300.css';
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/figtree/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { SITE } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  /** The home page's hero brings its own menu */
+  hideHeader?: boolean;
+  /** Leave out the contact band above the footer */
+  hideContact?: boolean;
+}
+
+const { title, description = SITE.description, type = 'website', hideHeader = false, hideContact = false } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f4f0" />
+    <!-- Light or dark: the visitor's choice if they made one, else their system's. Set before paint, so no flash -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+        var saved = function () {
+          try {
+            return localStorage.getItem('theme');
+          } catch (e) {
+            return null;
+          }
+        };
+        var apply = function (theme) {
+          root.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#121110' : '#f6f4f0');
+        };
+        apply(saved() || (media.matches ? 'dark' : 'light'));
+        media.addEventListener('change', function (e) {
+          if (!saved()) apply(e.matches ? 'dark' : 'light');
+        });
+        // Any [data-theme-toggle] button switches, in either menu
+        document.addEventListener('click', function (e) {
+          var button = e.target instanceof Element && e.target.closest('[data-theme-toggle]');
+          if (!button) return;
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          apply(next);
+          try {
+            localStorage.setItem('theme', next);
+          } catch (err) {}
+        });
+      })();
+    </script>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- The home page's ink intro plays once per visit, and not when a link jumps to a section -->
+    <script is:inline>
+      try {
+        if (location.hash || sessionStorage.getItem('ea-splash-seen')) {
+          document.documentElement.classList.add('ea-skip-splash');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {!hideHeader && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {!hideContact && <ContactBand />}
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 100;
+    padding: 8px 14px;
+    background: var(--text);
+    color: var(--bg);
+    border-radius: 8px;
+  }
+  .skip:focus {
+    left: 8px;
+  }
+</style>
