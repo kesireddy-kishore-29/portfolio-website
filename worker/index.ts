@@ -19,7 +19,7 @@ interface Env {
 const APEX = 'kesireddykishore.com';
 
 // The maintenance page's own styles, fonts and icon must still load while everything else is closed
-const ALWAYS_OPEN = [/^\/_astro\//, /^\/favicon\.svg$/];
+const ALWAYS_OPEN = [/^\/_astro\//, /^\/favicon\.svg$/, /^\/robots\.txt$/];
 
 const isOn = (value: string | undefined) => ['on', 'true', '1', 'yes'].includes((value ?? '').trim().toLowerCase());
 

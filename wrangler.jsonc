@@ -14,7 +14,7 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/*", "!/_astro/*", "!/favicon.svg"],
+    "run_worker_first": ["/*", "!/_astro/*", "!/favicon.svg", "!/robots.txt"],
   },
 
   // Served only on the real domain; Cloudflare adds the DNS records and certificates on deploy
