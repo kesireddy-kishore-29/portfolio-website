@@ -115,4 +115,15 @@ One variable closes the whole site and shows the maintenance page (`src/pages/ma
 2. Add or edit the text variable **`MAINTENANCE_MODE`**: `on` closes the site, `off` opens it again
 3. Press **Deploy**; it takes effect in seconds, with no rebuild or push
 
-Deploys keep whatever the switch is set to (`keep_vars` in `wrangler.jsonc`). To see the maintenance page locally: `npm run build`, then `npx wrangler dev --var MAINTENANCE_MODE:on` and open http://localhost:8787.
+Deploys keep whatever the switch is set to (`keep_vars` in `wrangler.jsonc`). The switch covers every page and the resume; the build's CSS, scripts, fonts and images stay reachable so the maintenance page can use them.
+
+## Costs and caching
+
+The site is built to stay inside Cloudflare's free allowances:
+
+- **Static files are free.** Everything under `/_astro/` (CSS, JS, fonts, images) and the icon is served by Cloudflare's asset server without running the Worker (`run_worker_first` in `wrangler.jsonc`), and those requests are free and unlimited.
+- **Only page views run the Worker**, about one request per page opened. The Workers Free plan allows 100,000 a day; past that Cloudflare answers with an error until midnight UTC, it does not charge.
+- **Browsers cache the fixed files for a year** (`public/_headers`): their names change whenever their content does, so a new deploy is never hidden by an old copy. Pages are revalidated on each visit (a small "not changed" reply when nothing changed), so updates show at once.
+- **Logs** (`observability` in `wrangler.jsonc`): on the Free plan Cloudflare stops collecting at the daily allowance rather than charging.
+
+Keep the Workers plan on **Free** (Workers & Pages → Plans). The only bill to expect is the yearly domain renewal. To see the maintenance page locally: `npm run build`, then `npx wrangler dev --var MAINTENANCE_MODE:on` and open http://localhost:8787.

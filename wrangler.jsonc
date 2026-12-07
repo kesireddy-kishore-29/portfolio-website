@@ -5,14 +5,16 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
 
-  // The built site (npm run build → dist/). Every request runs the Worker first, so the maintenance switch
-  // covers the whole site; the Worker hands everything else to these files
+  // The built site (npm run build → dist/). Pages run the Worker first, so the maintenance switch covers them.
+  // The fingerprinted build files (CSS, JS, fonts, images) and the icon skip the Worker and go straight to
+  // Cloudflare's asset server: those requests are free and unlimited and never count against Worker limits.
+  // Their browser caching is set in public/_headers.
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": true,
+    "run_worker_first": ["/*", "!/_astro/*", "!/favicon.svg"],
   },
 
   // Served only on the real domain; Cloudflare adds the DNS records and certificates on deploy

@@ -1,5 +1,6 @@
 /**
- * The Cloudflare Worker in front of the built site (dist/). Every request passes through it, so it can:
+ * The Cloudflare Worker in front of the built site (dist/). Page requests pass through it (the fingerprinted
+ * files under /_astro/ and the icon go straight to the asset server, free; see wrangler.jsonc), so it can:
  *
  *  1. send www.kesireddykishore.com to kesireddykishore.com, keeping the path;
  *  2. close the site for maintenance: when the MAINTENANCE_MODE variable is "on" (set in the Cloudflare
